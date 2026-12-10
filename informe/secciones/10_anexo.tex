@@ -1,0 +1,54 @@
+\appendix
+\section{Anexo: roles del grupo y enlaces}
+\subsection{Roles}
+La Tabla~\ref{tab:roles} indica la responsabilidad principal de cada integrante según los siete roles definidos en la guía del trabajo. Una persona asume dos roles, porque el grupo tiene seis integrantes. Todos los integrantes revisan el informe completo y participan en los commits del repositorio.
+
+\begin{table}[t]
+\caption{Roles del grupo 5 y aporte concreto de cada integrante.}
+\label{tab:roles}
+\footnotesize
+\begin{tabular}{@{}p{2.3cm}p{1.9cm}p{3.1cm}@{}}
+\toprule
+Rol & Responsable & Aporte concreto \\
+\midrule
+Coordinación y metodología & Angel Gadvay & Plan de trabajo, fases de CRISP-ML(Q) (Sec.~\ref{sec:metodologia}), integración y control del repositorio \\
+Descripción y fundamento & Bryan Lema & C1 y C2 (Secs.~\ref{sec:descripcion} y~\ref{sec:fundamento}) \\
+Implementación desde cero & Walter Padilla & \texttt{src/modelo\_propio.py} (Sec.~\ref{sec:implementacion}) \\
+Verificación & Jaime Morales & \texttt{tests/} y conteo de parámetros (Sec.~\ref{sec:verificacion}) \\
+Experimentación y análisis & Max Viteri & \texttt{src/experimentos.py}, resultados y gráficas (Sec.~\ref{sec:experimentos}) \\
+Simulador & José Nieto & \texttt{simulador/app.py} (Sec.~\ref{sec:simulador}) \\
+Documentación & Angel Gadvay & Informe, referencias, presentación y \texttt{README.md} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Estructura del repositorio y comandos}
+La Tabla~\ref{tab:repo} resume la estructura del repositorio. Los comandos se ejecutan desde su carpeta raíz, después de instalar las dependencias con \texttt{pip install -r requirements.txt}.
+
+\begin{table}[t]
+\caption{Estructura del repositorio y comando de cada parte.}
+\label{tab:repo}
+\footnotesize
+\begin{tabular}{@{}p{2.6cm}p{4.7cm}@{}}
+\toprule
+Ruta & Contenido o comando \\
+\midrule
+\texttt{src/} & Modelo, datos, experimentos, figuras y análisis complementarios \\
+\texttt{tests/} & \texttt{python -m pytest} (39 pruebas) \\
+\texttt{notebooks/} & \texttt{demo.ipynb} y \texttt{experimentos.ipynb} \\
+\texttt{simulador/} & \texttt{streamlit run simulador/app.py} \\
+\texttt{resultados/} & CSV de e1 a e11, tablas y figuras; \texttt{python -m src.experimentos --semillas 20 --salida resultados} \\
+\texttt{datos/} & Nota sobre el origen de los datos \\
+\texttt{informe/} & Fuente \LaTeX{} y PDF \\
+\texttt{presentacion/} & Diapositivas de la defensa \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Enlaces}
+\begin{itemize}
+\item Repositorio del trabajo:\\ \url{https://github.com/chvya/AS_AutoEntrenamiento_Entrega}
+\item Presentación (archivo PPTX y su PDF en la carpeta \texttt{presentacion/}):\\ \url{https://github.com/chvya/AS_AutoEntrenamiento_Entrega/tree/main/presentacion}
+\item Informe en PDF y fuente \LaTeX{} (carpeta \texttt{informe/}):\\ \url{https://github.com/chvya/AS_AutoEntrenamiento_Entrega/tree/main/informe}
+\item Comando del simulador:\\ \texttt{streamlit run simulador/app.py}
+\end{itemize}
