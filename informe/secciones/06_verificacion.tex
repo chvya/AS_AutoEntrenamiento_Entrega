@@ -1,17 +1,22 @@
 \section{Verificación}\label{sec:verificacion}
-La verificación comprueba que el código calcula lo que la teoría indica. Se hace con tres procedimientos: reproducir el ejemplo resuelto a mano, ejecutar pruebas unitarias y comprobar el número de parámetros. Todas las pruebas se encuentran en la carpeta \texttt{tests/} y se ejecutan con \texttt{python -m pytest}. El resultado de la última ejecución es 39 pruebas aprobadas y ninguna fallida.
+Esta parte muestra que el código tiene relación con la parte teórica, con tres formas de verificar: replicar el ejemplo hecho a mano, ejecutar pruebas unitarias y validar el numero de parámetros. Las pruebas se encuentran en la carpeta \texttt{tests/} y se ejecutan con \texttt{python -m pytest}, en la ejecución más reciente tuvo 39 pruebas exitosas sin fallos.
 
 \subsection{Reproducción del ejemplo a mano}
-El archivo \texttt{tests/test\_ejemplo\_a\_mano.py} contiene tres pruebas con los valores de la Sección~\ref{sec:ejemplo}, con tolerancia absoluta de $10^{-4}$:
+En \texttt{tests/test\_ejemplo\_a\_mano.py} estan tres pruebas con los valores de la Sección~\ref{sec:ejemplo}, evaluadas con una tolerancia absoluta de $10^{-4}$:
+
 \begin{enumerate}
-\item \textbf{Primer entrenamiento paso a paso.} Se comprueba la pérdida de los tres pasos ($0.2941$, $0.1930$, $0.1443$) y los parámetros finales $w=1.3195$ y $b=0.1346$.
-\item \textbf{Probabilidades de las muestras sin etiqueta.} Se comprueban los valores $0.1365$, $0.3716$, $0.6888$ y $0.9412$.
+\item \textbf{Primer entrenamiento paso a paso.} Se revisa las pérdidas de los tres pasos ($0.2941$, $0.1930$, $0.1443$), así como los parámetros finales $w=1.3195$ y $b=0.1346$.
+
+\item \textbf{Probabilidades de las muestras sin etiqueta.} Se verifican las predicciones $0.1365$, $0.3716$, $0.6888$ y $0.9412$.
+
 \item \textbf{Autoentrenamiento completo.} Se comprueba que se pseudoetiquetan los índices 2 y 5 con confianzas $0.8635$ y $0.9412$; que tras reentrenar se obtienen $w=1.3505$ y $b=0.0397$; que las confianzas restantes son $0.6537$ y $0.6715$; que \texttt{labeled\_iter\_} es $[0,0,1,-1,-1,1]$; que la condición de parada es \texttt{no\_change} y que se ejecuta una iteración.
+\item \textbf{Autoentrenamiento completo.} Se comprueba que los índices 2 y 5 reciben pseudoetiquetas con confianzas $0.8635$ y $0.9412$, después de un reentrenamiento se obtiene $w = 1.3505$ y $b = 0.0397$, con confianzas restantes de $0.6537$ y $0.6715$. El arreglo \texttt{labeled\_iter\_} resulta en $0, 0, 1, 1, 1, 1$, el criterio de parada es \texttt{no\_change} y se ejecuta $1$ iteración.
+
 \end{enumerate}
-Estos valores coinciden con el cálculo manual y con un cálculo independiente hecho con un script que no usa las clases del modelo.
+Los resultados corresponden con los cálculos manuales y con un script que no utiliza las clases del modelo.
 
 \subsection{Pruebas unitarias}
-Las 39 pruebas se distribuyen en cuatro archivos (Tabla~\ref{tab:pruebas}).
+Las 39 pruebas se organizadas en cuatro archivos, como se muestra (Tabla~\ref{tab:pruebas}).
 
 \begin{table}[t]
 \caption{Pruebas unitarias.}
@@ -33,9 +38,9 @@ Total & 39 & \\
 
 \paragraph{Regresión logística.}
 \begin{itemize}
-\item La sigmoide toma los valores conocidos, es simétrica ($\sigma(-z)=1-\sigma(z)$), queda en $[0,1]$ y no desborda con valores extremos.
-\item Las probabilidades de cada fila suman 1, en el caso binario y en el multiclase.
-\item La pérdida inicial con pesos en cero es $\ln 2$ y la pérdida no aumenta entre iteraciones.
+\item La función sigmoide entregue los valores conocidos, cumpliendo ($\sigma(-z)=1-\sigma(z)$), se mantiene dentro de $[0,1]$ y no funcione con valores extremos sin desbordamientos.
+\item Cada fila de las probabilidades suman 1 en clasificación binaria y multiclase.
+\item Con pesos en cero, la perdida inicial parte de $\ln 2$ y no se incrementa de una iteración a otra.
 \item El gradiente analítico coincide con un gradiente numérico por diferencias finitas, con y sin penalización L2.
 \item El gradiente es casi cero al converger.
 \item Distintas inicializaciones llegan a la misma solución; la misma semilla da el mismo resultado.
@@ -60,8 +65,9 @@ Total & 39 & \\
 \item Los parámetros inválidos producen error.
 \end{itemize}
 
+
 \subsection{Conteo de parámetros}
-El número de parámetros de la regresión logística es $K(d+1)$. La Tabla~\ref{tab:parametros} compara el valor esperado con el que informa el atributo \texttt{n\_parametros\_}. Las pruebas comprueban Breast Cancer (31, con sesgo; 30, sin sesgo), Digits (650) y el caso de dos características (3). Los experimentos también registran este valor en cada corrida.
+La cantidad de parámetros que usa la regresión logística es $K(d+1)$, en la Tabla~\ref{tab:parametros} se compara el valor esperado con el del atributo \texttt{n\_parametros\_}. Se prueba que en Breast Cancer de 31 con sesgo y 30 sin él, Digits (650) y con dos características dé 3. Este dato siempre se guarda cada que se ejecute.
 
 \begin{table}[t]
 \caption{Parámetros de la regresión logística.}
@@ -78,8 +84,9 @@ Digits & 64 & 10 & 650 & 650 \\
 \end{tabular}
 \end{table}
 
+
 \subsection{Verificación numérica del gradiente y comparación externa}\label{sec:numerica}
-Además de las pruebas con tolerancia, se calcularon las diferencias reales (archivo \texttt{verificacion\_numerica.csv} de la carpeta de resultados, generado por \texttt{analisis\_complementario.py}). La Tabla~\ref{tab:numerica} muestra que el gradiente analítico difiere del calculado por diferencias finitas en menos de $3\times10^{-10}$, y que los coeficientes propios difieren de los de la regresión logística de scikit-learn en menos de $1.5\times10^{-5}$, valores muy inferiores a la tolerancia de $2\times10^{-3}$ de la prueba. Las predicciones coinciden en las 569 muestras. La biblioteca scikit-learn se usa solo en esta comparación y nunca dentro de las clases del modelo: el archivo \texttt{src/modelo\_propio.py} importa únicamente \texttt{numpy} y módulos de la biblioteca estándar, lo que se comprobó revisando sus importaciones. Esto es importante porque la guía considera no presentados C3 y C4 si el modelo propio llama a una implementación existente.
+También se revisaron las diferencias de los resultados, estos datos se encuentran en (archivo \texttt{verificacion\_numerica.csv}, en la carpeta de resultados y fue generado por \texttt{analisis\_complementario.py}). Como se observa en la Tabla~\ref{tab:numerica}, la diferencia del gradiente analítico y el calculado mediante diferencias finitas es menor a $3\times10^{-10}$, los coeficientes del modelo propio tienen una diferencia menor a $1.5\times10^-5$ en comparación con los de la regresión logística de scikit-learn. Estos valores son mucho menores a la tolerancia de $2\times10^-3$ utilizada en la prueba, por lo que los resultados cumplen con lo esperado. Además, las predicciones coinciden en las 569 muestras analizadas, también es importante decir que scikit-learn solo se utilizó como comparación de los resultados y no para crear el modelo propio. Se puede comprobar en el archivo \texttt{src/modelo\_propio.py}, ahi se observa que solo se importa \texttt{numpy} con algunos módulos propios de Python. Esto es importante porque, según la guía, no se consideran cumplidos los puntos C3 y C4 si el modelo propio utiliza una implementación que ya existe.
 
 \begin{table}[t]
 \caption{Verificación numérica del modelo propio.}
@@ -99,11 +106,14 @@ Predicciones iguales (569 muestras) & 100\,\% \\
 \end{tabular}
 \end{table}
 
-Para el entrenamiento propio con tolerancia $10^{-13}$ y tasa de aprendizaje $0.5$ se necesitaron 1575 pasos para converger en Breast Cancer, frente a los 500 pasos de la configuración base de los experimentos. La configuración base de los experimentos usa tolerancia $10^{-6}$ y un máximo de 500 pasos, por lo que sus modelos son una aproximación al mínimo de la pérdida y no el óptimo exacto.
+Para realizar el entrenamiento con el modelo propio se utilizo una tolerancia $10^{-13}$ y una tasa de aprendizaje $0.5$, con esto fueron necesarios 1575 pasos para alcanzar la convergencia en Breast Cancer comparado con la configuración base con tolerancia $10^{-6}$ con 500 pasos como máximo, con eso los modelos son una aproximación al mínimo de la perdida y no el optimo exacto.
 
 \subsection{Notebooks}
-Se entregan dos notebooks que se ejecutaron de principio a fin con un núcleo de Jupyter sin errores:
+Estan dos notebooks que fueron ejecutados de inicio al fin en un núcleo de Jupyter que no presento errores:
+
 \begin{itemize}
-\item \texttt{notebooks/demo.ipynb} reproduce el ejemplo a mano, muestra el autoentrenamiento sobre Moons, compara los tres modelos, varía el umbral y ejecuta las pruebas. Dura menos de dos minutos.
+\item \texttt{notebooks/demo.ipynb} permite reproducir el ejemplo hecho a mano, observar el entrenamiento con el conjunto Moons, comparar los tres modelos, cambiar el umbral y ejecutar pruebas. Su ejecución dura menos de dos minutos.
+
 \item \texttt{notebooks/experimentos.ipynb} reproduce los experimentos en tres modos: rápido, a partir de los resultados guardados o completo.
+
 \end{itemize}
