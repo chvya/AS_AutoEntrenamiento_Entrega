@@ -9,8 +9,7 @@ En \texttt{tests/test\_ejemplo\_a\_mano.py} estan tres pruebas con los valores d
 
 \item \textbf{Probabilidades de las muestras sin etiqueta.} Se verifican las predicciones $0.1365$, $0.3716$, $0.6888$ y $0.9412$.
 
-\item \textbf{Autoentrenamiento completo.} Se comprueba que se pseudoetiquetan los índices 2 y 5 con confianzas $0.8635$ y $0.9412$; que tras reentrenar se obtienen $w=1.3505$ y $b=0.0397$; que las confianzas restantes son $0.6537$ y $0.6715$; que \texttt{labeled\_iter\_} es $[0,0,1,-1,-1,1]$; que la condición de parada es \texttt{no\_change} y que se ejecuta una iteración.
-\item \textbf{Autoentrenamiento completo.} Se comprueba que los índices 2 y 5 reciben pseudoetiquetas con confianzas $0.8635$ y $0.9412$, después de un reentrenamiento se obtiene $w = 1.3505$ y $b = 0.0397$, con confianzas restantes de $0.6537$ y $0.6715$. El arreglo \texttt{labeled\_iter\_} resulta en $0, 0, 1, 1, 1, 1$, el criterio de parada es \texttt{no\_change} y se ejecuta $1$ iteración.
+\item \textbf{Autoentrenamiento completo.} Se comprueba que los índices 2 y 5 reciben pseudoetiquetas con confianzas $0.8635$ y $0.9412$, después de un reentrenamiento se obtiene $w = 1.3505$ y $b = 0.0397$, con confianzas restantes de $0.6537$ y $0.6715$. El arreglo \texttt{labeled\_iter\_} resulta en $[0,0,1,-1,-1,1]$, el criterio de parada es \texttt{no\_change} y se ejecuta $1$ iteración.
 
 \end{enumerate}
 Los resultados corresponden con los cálculos manuales y con un script que no utiliza las clases del modelo.
