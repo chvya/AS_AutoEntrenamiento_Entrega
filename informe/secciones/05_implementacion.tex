@@ -1,7 +1,7 @@
 \section{Implementación}\label{sec:implementacion}
 
 \subsection{Reglas y estructura}
-El modelo está en el archivo \texttt{src/modelo\_propio.py} y solo importa la biblioteca estándar de Python y NumPy. La biblioteca scikit-learn se usa únicamente para cargar o generar datos, dividir las particiones y calcular métricas \cite{pedregosa2011}, y como referencia externa en una prueba. Las clases siguen la interfaz de scikit-learn: \texttt{fit}, \texttt{predict}, \texttt{predict\_proba}, \texttt{score}, \texttt{get\_params} y \texttt{set\_params}. Los atributos aprendidos terminan en guion bajo, por ejemplo \texttt{coef\_}. La Tabla~\ref{tab:modulos} indica el contenido de cada módulo.
+Todo el código del modelo propio está en \texttt{src/modelo\_propio.py} y depende únicamente de Python estándar y NumPy. No llamamos a scikit-learn \cite{pedregosa2011} dentro del algoritmo; esa librería la usamos aparte solo para cargar o generar los conjuntos, partir entrenamiento y prueba, sacar métricas y hacer una prueba externa de contraste. Para que cualquiera que ya conozca scikit-learn pueda usar nuestras clases sin enredarse, seguimos su misma interfaz: \texttt{fit}, \texttt{predict}, \texttt{predict\_proba}, \texttt{score}, \texttt{get\_params} y \texttt{set\_params}, dejando el guion bajo al final en los atributos aprendidos (por ejemplo \texttt{coef\_}). En la Tabla~\ref{tab:modulos} listamos qué hace cada archivo de \texttt{src/}.
 
 \begin{table}[t]
 \caption{Módulos del repositorio.}
@@ -17,13 +17,14 @@ Archivo & Contenido \\
 \texttt{aprendizaje\_activo.py} & Muestreo por incertidumbre y curva activa \\
 \texttt{tablas.py} & Tablas en \LaTeX{} y diferencias pareadas \\
 \texttt{visualizacion.py} & Figuras del informe y del simulador \\
-\texttt{simulacion.py} & Lógica del simulador, sin interfaz \\
+\texttt{simulacion.py} & Lógica del simulador, separada de Streamlit \\
+\texttt{analisis\_complementario.py} & Tiempos de ejecución y verificación numérica \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Interfaz pública}
-La Tabla~\ref{tab:interfaz} lista los parámetros del constructor y los atributos que se crean al ajustar. Los parámetros se leen y se modifican con \texttt{get\_params} y \texttt{set\_params}, como en scikit-learn.
+En la Tabla~\ref{tab:interfaz} reunimos los parámetros que recibe cada constructor y los atributos que quedan guardados después de correr \texttt{fit}. Con \texttt{get\_params} y \texttt{set\_params} se pueden leer o cambiar los hiperparámetros igual que en scikit-learn.
 
 \begin{table*}[t]
 \caption{Parámetros y atributos de las clases del modelo.}
@@ -31,7 +32,7 @@ La Tabla~\ref{tab:interfaz} lista los parámetros del constructor y los atributo
 \footnotesize
 \begin{tabular}{@{}p{3.0cm}p{6.3cm}p{7.7cm}@{}}
 \toprule
-Clase & Parámetros (valor por omisión) & Atributos tras \texttt{fit} \\
+Clase & Parámetros (valor por defecto) & Atributos tras \texttt{fit} \\
 \midrule
 \texttt{EstandarizadorPropio} & --- & \texttt{media\_}, \texttt{escala\_} \\
 \texttt{RegresionLogisticaPropia} & \texttt{learning\_rate} (0.1), \texttt{max\_iter} (1000), \texttt{tol} ($10^{-6}$), \texttt{l2} (0), \texttt{fit\_intercept} (\texttt{True}), \texttt{init\_std} (0), \texttt{random\_state} (\texttt{None}) & \texttt{classes\_}, \texttt{coef\_}, \texttt{intercept\_}, \texttt{n\_iter\_}, \texttt{converged\_}, \texttt{loss\_history\_}, \texttt{historial\_}, \texttt{n\_parametros\_} \\
@@ -40,10 +41,10 @@ Clase & Parámetros (valor por omisión) & Atributos tras \texttt{fit} \\
 \end{tabular}
 \end{table*}
 
-Ambas clases ofrecen \texttt{predict}, \texttt{predict\_proba} y \texttt{score}. La regresión logística ofrece además \texttt{decision\_function}, que devuelve los puntajes lineales $z=\mathbf{w}^\top\mathbf{x}+b$. Antes de ajustar, estos métodos lanzan un error indicando que se debe llamar primero a \texttt{fit}.
+Las dos clases clasificadoras traen \texttt{predict}, \texttt{predict\_proba} y \texttt{score}. La regresión logística trae además \texttt{decision\_function} para devolver directo los puntajes lineales $z=\mathbf{w}^\top\mathbf{x}+b$. Si se llama a cualquiera de estos métodos antes de entrenar, el programa lanza un error avisando que falta correr \texttt{fit}.
 
 \subsection{Estandarización y ocultamiento de etiquetas}
-La clase \texttt{EstandarizadorPropio} guarda la media y la desviación estándar de las columnas del conjunto de entrenamiento y las aplica a cualquier otro conjunto. El ocultamiento de etiquetas está en \texttt{src/datos.py}; elige las etiquetas que se conservan por clase, en proporción a su tamaño y con un mínimo por clase:
+\texttt{EstandarizadorPropio} guarda la media y la desviación estándar de cada columna del entrenamiento y usa esos mismos valores para escalar cualquier otro conjunto. El ocultamiento de etiquetas vive en \texttt{src/datos.py}; allí se escoge una cuota por clase proporcional a su tamaño, cuidando siempre de dejar al menos el mínimo por clase:
 \begin{lstlisting}[language=Python]
 n_total = max(int(round(fraccion * len(y))),
               minimo_por_clase * len(clases))
@@ -59,7 +60,7 @@ parcial[np.concatenate(elegidos)] = y[np.concatenate(elegidos)]
 \end{lstlisting}
 
 \subsection{Sigmoide}
-La función se evalúa por ramas según el signo de $z$ para evitar el desbordamiento de \texttt{exp} con valores grandes en valor absoluto.
+Al programar la sigmoide dividimos el cálculo en dos ramas según el signo de $z$; así evitamos que \texttt{exp} se desborde cuando aparecen puntajes grandes en valor absoluto:
 \begin{lstlisting}[language=Python]
 def sigmoide(z):
     z = np.asarray(z, dtype=float)
@@ -72,7 +73,7 @@ def sigmoide(z):
 \end{lstlisting}
 
 \subsection{Regresión logística propia}
-La clase \texttt{RegresionLogisticaPropia} implementa las ecuaciones de la Sección~\ref{sec:fundamento}. Con dos clases aprende un vector de pesos. Con más de dos clases entrena un clasificador por clase. Los parámetros son \texttt{learning\_rate}, \texttt{max\_iter}, \texttt{tol}, \texttt{l2}, \texttt{fit\_intercept}, \texttt{init\_std} y \texttt{random\_state}. Con \texttt{init\_std=0} los pesos parten de cero y el resultado es determinista. Las funciones de pérdida y de gradiente son:
+En \texttt{RegresionLogisticaPropia} llevamos al código las ecuaciones de la Sección~\ref{sec:fundamento}. Cuando hay dos clases se aprende un solo vector de pesos; si hay más de dos, entrenamos un clasificador binario por clase (uno contra el resto). La clase recibe \texttt{learning\_rate}, \texttt{max\_iter}, \texttt{tol}, \texttt{l2}, \texttt{fit\_intercept}, \texttt{init\_std} y \texttt{random\_state}. Si dejamos \texttt{init\_std=0}, los pesos arrancan en cero y la corrida sale siempre igual. La pérdida y el gradiente quedaron escritos así:
 \begin{lstlisting}[language=Python]
 def _perdida(self, X, Y, W, b):
     P = sigmoide(X @ W + b)
@@ -88,7 +89,7 @@ def _gradiente(self, X, Y, W, b):
     grad_b = error.mean(axis=0)
     return grad_W, grad_b
 \end{lstlisting}
-El ciclo de entrenamiento actualiza los pesos y el sesgo en cada paso, registra la pérdida y se detiene cuando la disminución es menor que \texttt{tol}:
+En el bucle de entrenamiento actualizamos pesos y sesgo en cada paso, guardamos la pérdida en el historial y paramos apenas la bajada entre pasos es menor que \texttt{tol}:
 \begin{lstlisting}[language=Python]
 for t in range(1, self.max_iter + 1):
     grad_W, grad_b = self._gradiente(X, Y, W, b)
@@ -103,9 +104,9 @@ for t in range(1, self.max_iter + 1):
         break
     perdida = nuevo
 \end{lstlisting}
-El número de parámetros aprendidos es $K\,(d+1)$ con sesgo, donde $K$ es el número de problemas binarios (1 si hay dos clases) y $d$ el número de características. Se expone como \texttt{n\_parametros\_}.
+Cuando incluimos el sesgo, el modelo aprende $K\,(d+1)$ parámetros, donde $K$ es el número de problemas binarios (1 con dos clases) y $d$ el número de características. Guardamos ese conteo en \texttt{n\_parametros\_}.
 
-Para la predicción, con dos clases se devuelven las columnas $[1-p,\;p]$. Con más de dos clases se calcula la probabilidad de cada clasificador uno contra el resto y se normaliza para que cada fila sume 1:
+Al predecir probabilidades con dos clases devolvemos directamente las columnas $[1-p,\;p]$. Con más de dos clases sacamos la probabilidad de cada clasificador uno contra el resto y dividimos cada fila para su suma para que cierre en 1:
 \begin{lstlisting}[language=Python]
 def predict_proba(self, X):
     P = sigmoide(X @ self.coef_.T + self.intercept_)
@@ -115,7 +116,7 @@ def predict_proba(self, X):
 \end{lstlisting}
 
 \subsection{Autoentrenamiento propio}
-La clase \texttt{AutoEntrenamientoPropio} recibe un clasificador base (por omisión, la regresión logística propia) y los parámetros \texttt{threshold}, \texttt{criterion}, \texttt{k\_best}, \texttt{max\_iter} y \texttt{random\_state}. Las muestras sin etiqueta se marcan con $-1$ en $y$, como en scikit-learn. El ciclo principal es:
+\texttt{AutoEntrenamientoPropio} recibe el clasificador base (si no se pasa ninguno, crea nuestra regresión logística) junto con \texttt{threshold}, \texttt{criterion}, \texttt{k\_best}, \texttt{max\_iter} y \texttt{random\_state}. Igual que en scikit-learn, las filas sin etiqueta entran con $-1$ en $y$. El ciclo central hace esto:
 \begin{lstlisting}[language=Python]
 for k in range(1, self.max_iter + 1):
     pendientes = np.flatnonzero(~etiquetada)
@@ -140,17 +141,17 @@ for k in range(1, self.max_iter + 1):
     clf = self._nuevo_clasificador().fit(
         X[etiquetada], etiquetas[etiquetada])
 \end{lstlisting}
-Las decisiones de diseño son las siguientes:
+Al programar esta clase fijamos cinco reglas de funcionamiento:
 \begin{itemize}
-\item En cada iteración se crea un clasificador nuevo con los pesos en cero y se entrena con todas las etiquetas y pseudoetiquetas acumuladas. Así el resultado de una iteración no depende de una inicialización previa.
-\item Una pseudoetiqueta asignada no se revisa. Las etiquetas originales nunca se modifican.
-\item El atributo \texttt{labeled\_iter\_} registra la iteración de etiquetado de cada muestra: 0 para las etiquetas originales, $k$ para las pseudoetiquetas de la iteración $k$ y $-1$ para las que quedan sin etiqueta. El atributo \texttt{historial\_} guarda, por iteración, los índices nuevos, sus confianzas, el número de muestras etiquetadas y los parámetros del clasificador. El simulador usa este historial.
-\item El atributo \texttt{termination\_condition\_} toma los valores \texttt{max\_iter}, \texttt{no\_change} o \texttt{all\_labeled}.
-\item El número de parámetros aprendidos del autoentrenamiento es el del clasificador base final. El umbral, $k$ y el número de iteraciones son hiperparámetros y no se cuentan.
+\item En cada vuelta creamos un clasificador nuevo con pesos en cero y lo entrenamos con todas las etiquetas y pseudoetiquetas acumuladas hasta ese momento, para que una iteración no herede el punto donde terminó la anterior.
+\item Una pseudoetiqueta asignada queda fija y no se revisa después; las etiquetas originales tampoco se tocan nunca.
+\item \texttt{labeled\_iter\_} guarda en qué iteración se etiquetó cada fila: $0$ para las originales, $k$ para las pseudoetiquetas de la vuelta $k$ y $-1$ si quedó sin etiquetar. Además \texttt{historial\_} anota en cada paso los índices añadidos, sus confianzas, cuántas muestras van etiquetadas y los pesos del clasificador; de ahí lee el simulador.
+\item \texttt{termination\_condition\_} registra por qué frenó el ciclo: \texttt{max\_iter}, \texttt{no\_change} o \texttt{all\_labeled}.
+\item Para \texttt{n\_parametros\_} contamos solo los parámetros del clasificador base final; el umbral, $k$ y el tope de iteraciones son hiperparámetros y no entran en la cuenta.
 \end{itemize}
 
 \subsection{Costo computacional medido}\label{sec:costo}
-La Tabla~\ref{tab:costo} presenta el tiempo de ajuste de los tres modelos con la configuración base y 5\,\% de etiquetas, promediado sobre 10 semillas, y el número de pasos del descenso por gradiente. Las mediciones se hicieron en una sola máquina virtual con Linux, Python 3.10 y NumPy 2.2.6, de modo que son una referencia relativa y no un valor absoluto. El código está en \texttt{src/analisis\_complementario.py}.
+En la Tabla~\ref{tab:costo} mostramos cuánto tarda en entrenar cada uno de los tres modelos con la configuración base y 5\,\% de etiquetas (promedio de 10 semillas), y cuántos pasos dio el descenso por gradiente. Medimos estos tiempos con \texttt{src/analisis\_complementario.py} en una máquina virtual Linux con Python 3.10 y NumPy 2.2.6; sirven para comparar los modelos entre sí y no como tiempos fijos para cualquier computador.
 
 \begin{table*}[t]
 \caption{Tiempo de ajuste (ms) y pasos del descenso por gradiente (media de 10 semillas, 5\,\% de etiquetas).}
@@ -171,7 +172,7 @@ Blobs & 420 & 20 & 25.9 & 59.1 & 28.9 & 1.5 & 240.6 & 188.5 & 188.5 \\
 \end{tabular}
 \end{table*}
 
-El autoentrenamiento tarda entre 2.3 y 24.3 veces más que el ajuste con solo las etiquetadas (2.3 en Blobs, 5.6 en Circles, 6.2 en Moons, 7.5 en Breast Cancer y 24.3 en Digits). Este aumento es consecuencia de dos decisiones de diseño: el clasificador se entrena de nuevo en cada iteración, con pesos iniciales en cero, y el conjunto de entrenamiento crece con las pseudoetiquetas. En Digits, los tres modelos agotan los 500 pasos del descenso en todas las semillas, es decir, el entrenamiento se detuvo por el tope de pasos y no por la tolerancia. Por ello, los resultados de Digits corresponden a un clasificador que puede no haber convergido, y esto es una limitación del estudio (Sección~\ref{sec:conclusiones}).
+El autoentrenamiento tarda entre 2.3 y 24.3 veces más que entrenar solo con las etiquetas iniciales (2.3 en Blobs, 5.6 en Circles, 6.2 en Moons, 7.5 en Breast Cancer y 24.3 en Digits). Esto pasa por dos motivos directos: reentrenamos desde pesos en cero en cada iteración y el conjunto etiquetado va creciendo a medida que entran pseudoetiquetas. En Digits vimos algo importante: los tres modelos agotan los 500 pasos en todas las semillas, es decir, paran por tope de pasos y no por la tolerancia. Eso significa que en Digits el clasificador puede no haber terminado de converger, y lo dejamos anotado como limitación en la Sección~\ref{sec:conclusiones}.
 
 \subsection{Reproducibilidad}
-Las semillas 0 a 19 controlan la generación de datos, la partición y el ocultamiento de etiquetas. El archivo \texttt{requirements.txt} fija las versiones de las bibliotecas (NumPy 2.2.6, pandas 2.3.3, Matplotlib 3.10.9, scikit-learn 1.7.2, SciPy 1.15.3, Streamlit 1.65.0, pytest 9.2.0, entre otras). Los comandos para repetir las pruebas, los experimentos y el simulador están en el archivo \texttt{README.md} del repositorio.
+Las semillas 0 a 19 controlan la generación de los datos sintéticos, la partición 70/30 y el ocultamiento de etiquetas. En \texttt{requirements.txt} dejamos fijadas las versiones exactas de las librerías (NumPy 2.2.6, pandas 2.3.3, Matplotlib 3.10.9, scikit-learn 1.7.2, SciPy 1.15.3, Streamlit 1.65.0 y pytest 9.2.0, entre otras). En el \texttt{README.md} del repositorio pusimos los comandos para correr de corrido las pruebas, los experimentos y el simulador.
