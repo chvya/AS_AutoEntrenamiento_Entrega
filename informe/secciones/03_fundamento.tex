@@ -1,43 +1,43 @@
 \section{Fundamento teórico}\label{sec:fundamento}
 
 \subsection{Planteamiento del problema}
-Se tiene un conjunto etiquetado $\mathcal{L}=\{(\mathbf{x}_i,y_i)\}_{i=1}^{l}$ y un conjunto sin etiqueta $\mathcal{U}=\{\mathbf{x}_j\}_{j=l+1}^{l+u}$, con $\mathbf{x}\in\mathbb{R}^d$. En la clasificación binaria, $y\in\{0,1\}$. El objetivo es aprender una función que prediga $y$ para muestras nuevas usando $\mathcal{L}$ y $\mathcal{U}$. Se cumple $u\gg l$ en los casos de interés.
+Imagina que tenemos una caja con muchos dibujos para clasificar en dos grupos (por ejemplo, clase 0 o clase 1), pero solo unos pocos tienen su nombre escrito. Formalmente, contamos con un grupo pequeño de ejemplos que sí tienen respuesta conocida, llamado conjunto etiquetado $\mathcal{L}=\{(\mathbf{x}_i,y_i)\}_{i=1}^{l}$, y un grupo mucho más grande de ejemplos sin respuesta, llamado conjunto sin etiqueta $\mathcal{U}=\{\mathbf{x}_j\}_{j=l+1}^{l+u}$. Cada ejemplo $\mathbf{x}\in\mathbb{R}^d$ es una lista de $d$ características numéricas y, en la clasificación binaria, la respuesta solo puede ser $y\in\{0,1\}$. La meta es entrenar un modelo que adivine correctamente la clase $y$ de ejemplos nuevos aprovechando tanto $\mathcal{L}$ como $\mathcal{U}$, teniendo en cuenta que en los escenarios reales hay muchísimos más datos sin etiqueta que etiquetados ($u\gg l$).
 
 \subsection{Suposiciones del aprendizaje semisupervisado}
-Los datos sin etiqueta solo ayudan si la distribución de $\mathbf{x}$ contiene información sobre la clase $y$. Las suposiciones habituales son las siguientes \cite{jaramillo2016,zhu2005,vanengelen2020}:
+Los ejemplos sin etiqueta únicamente aportan valor si la forma en que se distribuyen sus características $\mathbf{x}$ da pistas sobre la clase $y$ a la que pertenecen. Para que esto funcione, se suelen asumir cuatro ideas básicas \cite{jaramillo2016,zhu2005,vanengelen2020}:
 \begin{itemize}
-\item \textbf{Suavidad.} Dos muestras cercanas en una región de alta densidad tienen la misma clase con alta probabilidad.
-\item \textbf{Agrupamiento.} Los datos forman grupos, y las muestras de un mismo grupo comparten la clase.
-\item \textbf{Baja densidad.} La frontera de decisión debe pasar por regiones donde hay pocas muestras.
-\item \textbf{Variedad.} Los datos de alta dimensión se encuentran cerca de una variedad de menor dimensión, y la clase varía de forma suave sobre ella.
+\item \textbf{Suavidad.} Si dos ejemplos están muy cerca uno del otro en una zona donde hay muchos datos, lo más probable es que pertenezcan a la misma clase.
+\item \textbf{Agrupamiento.} Los datos tienden a formar pequeños grupos o montones (como islas), y los elementos que caen dentro del mismo grupo comparten la misma clase.
+\item \textbf{Baja densidad.} La línea imaginaria que separa una clase de otra (frontera de decisión) debería pasar por espacios vacíos o con muy pocos datos, nunca cortando por la mitad de un grupo lleno de ejemplos.
+\item \textbf{Variedad.} Aunque los datos tengan muchas características (alta dimensión), en realidad se acomodan cerca de una superficie más simple y pequeña (llamada variedad), sobre la cual la clase cambia de forma gradual y sin saltos bruscos.
 \end{itemize}
-El autoentrenamiento no usa estas suposiciones de forma explícita. Las utiliza de manera implícita: si no se cumplen, las muestras que el clasificador considera confiables pueden pertenecer a la clase equivocada.
+El autoentrenamiento no programa estas cuatro reglas de forma directa en su código, pero depende de ellas de manera implícita: si en un problema no se cumplen, el modelo puede sentirse muy seguro de una predicción y aun así equivocarse de clase.
 
 \subsection{Regresión logística}
-Para la clasificación binaria, la regresión logística modela la probabilidad de la clase 1 como \cite{hastie2009}
+Para decidir entre dos clases, la regresión logística calcula qué tan probable es que un ejemplo pertenezca a la clase 1 usando la siguiente fórmula \cite{hastie2009}:
 \begin{equation}
 p(\mathbf{x})=P(y=1\mid\mathbf{x})=\sigma(z),\qquad z=\mathbf{w}^\top\mathbf{x}+b,\qquad \sigma(z)=\frac{1}{1+e^{-z}}.
 \end{equation}
-La función sigmoide $\sigma$ transforma el puntaje $z\in\mathbb{R}$ en un valor del intervalo $(0,1)$. Su derivada es $\sigma'(z)=\sigma(z)\,(1-\sigma(z))$. La clase predicha es 1 si $p(\mathbf{x})\ge 0.5$, es decir, si $z\ge 0$.
+Aquí ocurre algo sencillo: primero se calcula un puntaje $z\in\mathbb{R}$ combinando las características con unos pesos $\mathbf{w}$ y un ajuste llamado sesgo $b$; luego, la función sigmoide $\sigma$ aplasta ese puntaje (que puede ser cualquier número) para dejarlo siempre entre 0 y 1, como una probabilidad en el intervalo $(0,1)$. Su derivada tiene una forma muy cómoda: $\sigma'(z)=\sigma(z)\,(1-\sigma(z))$. Si la probabilidad resulta ser al menos la mitad ($p(\mathbf{x})\ge 0.5$, equivalente a $z\ge 0$), el modelo predice la clase 1; de lo contrario, predice la clase 0.
 
-\paragraph{Entropía cruzada.} Con $n$ muestras etiquetadas, la función que se minimiza es la entropía cruzada binaria promedio más una penalización L2 sobre los pesos (el sesgo no se penaliza):
+\paragraph{Entropía cruzada.} Para saber qué tan mal está prediciendo el modelo sobre $n$ ejemplos con etiqueta, se mide su error mediante una función de pérdida llamada entropía cruzada binaria promedio, a la que se suma una penalización L2 (un castigo para evitar que los pesos $\mathbf{w}$ crezcan demasiado y el modelo memorice ruido; el sesgo $b$ no se castiga):
 \begin{equation}
 J(\mathbf{w},b)=-\frac{1}{n}\sum_{i=1}^{n}\Big[y_i\ln p_i+(1-y_i)\ln(1-p_i)\Big]+\frac{\lambda}{2}\lVert\mathbf{w}\rVert^2 .
 \end{equation}
-Con pesos iniciales en cero, $p_i=0.5$ para todas las muestras y, si $\lambda=0$, $J=\ln 2\approx 0.6931$. Este valor se usa como prueba en la Sección~\ref{sec:verificacion}.
+Si arrancamos con todos los pesos en cero, el modelo no sabe nada y asigna $p_i=0.5$ a todos los ejemplos; en ese caso, si no hay castigo ($\lambda=0$), el error inicial vale exactamente $J=\ln 2\approx 0.6931$. Este número exacto se aprovecha como prueba de verificación en la Sección~\ref{sec:verificacion}.
 
-\paragraph{Gradiente.} Para una muestra, la derivada de la pérdida respecto de $z$ es $p_i-y_i$, porque el factor $\sigma'(z)$ se cancela con la derivada del logaritmo. Por la regla de la cadena,
+\paragraph{Gradiente.} El gradiente indica hacia dónde y qué tanto debemos corregir los pesos para bajar el error. Para un ejemplo cualquiera, la derivada de la pérdida respecto del puntaje $z$ se simplifica simplemente a la diferencia $p_i-y_i$ (es decir, lo predicho menos lo real), porque el factor $\sigma'(z)$ se cancela con la derivada del logaritmo. Aplicando la regla de la cadena, obtenemos cómo cambia el error respecto a los pesos y al sesgo:
 \begin{equation}
 \frac{\partial J}{\partial \mathbf{w}}=\frac{1}{n}\sum_{i=1}^{n}(p_i-y_i)\,\mathbf{x}_i+\lambda\mathbf{w},\qquad
 \frac{\partial J}{\partial b}=\frac{1}{n}\sum_{i=1}^{n}(p_i-y_i).
 \end{equation}
 
-\paragraph{Descenso por gradiente.} Los parámetros se actualizan en cada paso con tasa de aprendizaje $\eta$:
+\paragraph{Descenso por gradiente.} Con esas direcciones de mejora, el modelo ajusta sus parámetros paso a paso dando pequeños saltos controlados por la tasa de aprendizaje $\eta$ (qué tan grande es cada paso):
 \begin{equation}
 \mathbf{w}\leftarrow\mathbf{w}-\eta\,\frac{\partial J}{\partial \mathbf{w}},\qquad
 b\leftarrow b-\eta\,\frac{\partial J}{\partial b}.
 \end{equation}
-El proceso se detiene cuando la disminución de $J$ entre dos pasos es menor que una tolerancia o cuando se alcanza el número máximo de pasos. Con $K>2$ clases se entrena un clasificador binario por clase (uno contra el resto) y las probabilidades se normalizan para que sumen 1. La Figura~\ref{fig:sigmoide} muestra la sigmoide y la disminución de la entropía cruzada durante el descenso.
+El ajuste se detiene cuando el error $J$ ya casi no baja entre un paso y otro (menor que una tolerancia) o cuando se completa el límite máximo de pasos. Cuando hay más de dos clases ($K>2$), se entrena un clasificador binario independiente para cada clase frente a las demás (uno contra el resto) y al final se normalizan las probabilidades para que sumen 1. En la Figura~\ref{fig:sigmoide} se observa la forma de la curva sigmoide y cómo va bajando la entropía cruzada en cada paso del entrenamiento.
 
 \begin{figure}[t]
 \centering
@@ -48,23 +48,23 @@ El proceso se detiene cuando la disminución de $J$ entre dos pasos es menor que
 \end{figure}
 
 \subsection{Autoentrenamiento con pseudoetiquetas}
-Sea $f_t$ el clasificador entrenado en la iteración $t$, $\mathcal{L}_t$ el conjunto etiquetado en esa iteración (incluye las pseudoetiquetas) y $\mathcal{U}_t$ el conjunto sin etiqueta restante. Se definen
+En cada ronda o iteración $t$, llamamos $f_t$ al clasificador entrenado hasta ese momento, $\mathcal{L}_t$ al grupo de datos que ya tienen etiqueta (tanto las reales como las inventadas por el modelo) y $\mathcal{U}_t$ al grupo que sigue sin etiqueta. Para cada ejemplo sin etiqueta, el modelo calcula su confianza $c(\mathbf{x})$ (qué tan seguro está, tomando la probabilidad más alta entre todas las clases) y su clase ganadora $\hat y(\mathbf{x})$:
 \begin{equation}
 c(\mathbf{x})=\max_k P_t(y=k\mid\mathbf{x}),\qquad \hat y(\mathbf{x})=\arg\max_k P_t(y=k\mid\mathbf{x}).
 \end{equation}
-Con el criterio de umbral $\tau$, el conjunto que se pseudoetiqueta en la iteración $t$ es
+Si usamos el criterio de umbral $\tau$ (una nota mínima de seguridad para aceptar una predicción), el grupo de ejemplos elegidos para recibir una pseudoetiqueta en la ronda $t$ es:
 \begin{equation}
 S_t=\{\mathbf{x}\in\mathcal{U}_t : c(\mathbf{x})\ge\tau\}.
 \end{equation}
-Con el criterio de los $k$ mejores, $S_t$ contiene las $k$ muestras de mayor $c(\mathbf{x})$. Después se actualiza
+En cambio, si se usa el criterio de los $k$ mejores, $S_t$ simplemente recoge los $k$ ejemplos con mayor confianza $c(\mathbf{x})$. Luego, esos ejemplos pasan del conjunto sin etiqueta al conjunto de entrenamiento con su nueva pseudoetiqueta:
 \begin{equation}
 \mathcal{L}_{t+1}=\mathcal{L}_t\cup\{(\mathbf{x},\hat y(\mathbf{x})) : \mathbf{x}\in S_t\},\qquad
 \mathcal{U}_{t+1}=\mathcal{U}_t\setminus S_t,
 \end{equation}
-y se entrena $f_{t+1}$ con $\mathcal{L}_{t+1}$. El algoritmo termina en alguno de estos casos: (a) $S_t=\emptyset$ (condición \texttt{no\_change}); (b) $\mathcal{U}_t=\emptyset$ (condición \texttt{all\_labeled}); (c) se alcanza el máximo de iteraciones (condición \texttt{max\_iter}). La iteración en que se asigna cada pseudoetiqueta se guarda en el atributo \texttt{labeled\_iter\_}.
+y se vuelve a entrenar un nuevo modelo $f_{t+1}$ usando $\mathcal{L}_{t+1}$. Este ciclo se detiene por tres motivos posibles: (a) ningún ejemplo supera el criterio de selección, es decir $S_t=\emptyset$ (condición \texttt{no\_change}); (b) ya no quedan ejemplos sin etiqueta, $\mathcal{U}_t=\emptyset$ (condición \texttt{all\_labeled}); o (c) se llega al límite máximo de rondas (condición \texttt{max\_iter}). Además, el atributo \texttt{labeled\_iter\_} registra en qué ronda exacta recibió su pseudoetiqueta cada muestra.
 
 \subsection{Algoritmo y complejidad}\label{sec:algoritmo}
-El procedimiento completo se resume en la Figura~\ref{alg:auto}, que corresponde al ciclo implementado en la Sección~\ref{sec:implementacion}.
+Todo este ciclo paso a paso se detalla en el pseudocódigo de la Figura~\ref{alg:auto}, que refleja exactamente el código implementado en la Sección~\ref{sec:implementacion}.
 
 \begin{figure}[t]
 \small
@@ -90,20 +90,20 @@ Entrada: X (n x d), y (n; -1 = sin etiqueta),
 \Description{Pseudocódigo numerado del algoritmo de autoentrenamiento: entrenamiento inicial, cálculo de confianza, selección, asignación de pseudoetiquetas y reentrenamiento.}
 \end{figure}
 
-La pérdida de la regresión logística, entropía cruzada más la penalización $\tfrac{\lambda}{2}\lVert\mathbf{w}\rVert^2$, es convexa en $(\mathbf{w},b)$ y, con $\lambda>0$, estrictamente convexa en $\mathbf{w}$. Por ello, el descenso por gradiente con un paso suficientemente pequeño no queda atrapado en mínimos locales. En la práctica, el entrenamiento se detiene cuando la disminución de la pérdida es menor que una tolerancia o cuando se agota el número máximo de pasos, y este segundo caso ocurre en algunos experimentos (Sección~\ref{sec:costo}).
+La función de pérdida de la regresión logística (entropía cruzada más el castigo $\tfrac{\lambda}{2}\lVert\mathbf{w}\rVert^2$) tiene forma de tazón (es convexa respecto a $(\mathbf{w},b)$ y estrictamente convexa en $\mathbf{w}$ cuando $\lambda>0$). Esto es una gran ventaja, porque garantiza que el descenso por gradiente, con un tamaño de paso adecuado, no se quede atascado en mínimos locales falsos. En la práctica, el entrenamiento termina cuando la pérdida deja de bajar lo suficiente o cuando se agota el máximo de pasos permitidos; esto último sucede en algunos experimentos reportados en la Sección~\ref{sec:costo}.
 
-Sea $n$ el número de muestras de entrenamiento, $d$ el de características, $K$ el número de clasificadores binarios (1 con dos clases), $T$ el máximo de pasos del descenso e $I$ el máximo de iteraciones del autoentrenamiento. Un paso del descenso cuesta $O(n_{\mathcal{L}}\,d\,K)$, donde $n_{\mathcal{L}}$ es el número de muestras con etiqueta o pseudoetiqueta en ese momento. Cada reentrenamiento cuesta, como máximo, $O(T\,n\,d\,K)$. La predicción sobre las muestras sin etiqueta cuesta $O(n_{\mathcal{U}}\,d\,K)$ por iteración. El costo total está acotado por $O\big(I\,T\,n\,d\,K\big)$, es decir, hasta $I+1$ veces el de entrenar una sola vez con todos los datos. El tiempo medido se presenta en la Sección~\ref{sec:costo}.
+Para medir cuánto trabajo computacional cuesta el método, llamemos $n$ al total de ejemplos de entrenamiento, $d$ al número de características, $K$ al número de clasificadores binarios (1 si solo hay dos clases), $T$ al máximo de pasos del descenso por gradiente e $I$ al máximo de rondas del autoentrenamiento. Cada paso del descenso cuesta $O(n_{\mathcal{L}}\,d\,K)$, donde $n_{\mathcal{L}}$ es la cantidad de ejemplos con etiqueta o pseudoetiqueta en ese instante. Por lo tanto, reentrenar el modelo cuesta como máximo $O(T\,n\,d\,K)$, mientras que calcular las predicciones sobre los datos sin etiqueta cuesta $O(n_{\mathcal{U}}\,d\,K)$ por ronda. En suma, el costo total nunca supera $O\big(I\,T\,n\,d\,K\big)$, lo que equivale a entrenar como máximo $I+1$ veces sobre todo el conjunto de datos. Los tiempos reales medidos se analizan en la Sección~\ref{sec:costo}.
 
 \subsection{Sesgo de confirmación}
-La confianza $c(\mathbf{x})$ es una probabilidad estimada por el propio clasificador y puede ser alta aunque la predicción sea incorrecta. Una pseudoetiqueta errónea entra en $\mathcal{L}_{t+1}$ con el mismo peso que una etiqueta verdadera. El siguiente clasificador se ajusta a ese error y tiende a repetirlo en muestras parecidas. Este efecto es el sesgo de confirmación \cite{arazo2020}. Un umbral alto lo reduce, porque deja menos pseudoetiquetas pero con mayor precisión. El umbral se estudia en el experimento e2 y la penalización L2 del clasificador base, en el experimento e9.
+La confianza $c(\mathbf{x})$ es solo una probabilidad estimada por el propio modelo, así que puede ocurrir que esté muy seguro de una respuesta que en realidad está mal. El problema es que esa pseudoetiqueta equivocada entra en $\mathcal{L}_{t+1}$ valiendo exactamente lo mismo que una etiqueta verdadera. Al volver a entrenar, el modelo aprende de su propio error y tiende a repetirlo en ejemplos parecidos; a esta bola de nieve se la conoce como sesgo de confirmación \cite{arazo2020}. Usar un umbral $\tau$ exigente ayuda a frenarlo, porque deja pasar menos pseudoetiquetas pero más precisas. El efecto del umbral se analiza en el experimento e2 y el de la penalización L2 del clasificador base en el experimento e9.
 
 \subsection{Relación con el aprendizaje activo}
-En el aprendizaje activo el clasificador solicita a una persona la etiqueta de ciertas muestras \cite{settles2009}. El muestreo por incertidumbre elige las muestras donde la confianza $c(\mathbf{x})$ es menor. El autoentrenamiento hace lo contrario: elige las de mayor confianza y se asigna él mismo la etiqueta, sin costo. La diferencia es que el aprendizaje activo agrega etiquetas verdaderas (con un costo), mientras que el autoentrenamiento agrega etiquetas que pueden ser erróneas. Ambos métodos se comparan en el experimento e10.
+En el aprendizaje activo, el modelo le pide ayuda a una persona para que le diga la clase real de ciertos ejemplos \cite{settles2009}. En particular, el muestreo por incertidumbre escoge justo los ejemplos donde el modelo tiene más dudas (donde $c(\mathbf{x})$ es menor). El autoentrenamiento hace exactamente lo opuesto: elige los ejemplos donde tiene mayor seguridad y se pone la etiqueta a sí mismo sin costo alguno. La diferencia clave está en la calidad: el aprendizaje activo añade etiquetas verdaderas (pagando un costo humano), mientras que el autoentrenamiento añade etiquetas automáticas que podrían estar equivocadas. Ambos enfoques se comparan directamente en el experimento e10.
 
 \subsection{Ejemplo resuelto a mano}\label{sec:ejemplo}
-Se usa un conjunto de seis puntos con una característica. Los puntos etiquetados son $x=-2$ (clase 0) y $x=1$ (clase 1). Los puntos sin etiqueta son $x=-1.5,\,-0.5,\,0.5$ y $2.0$. Se emplea $\eta=1$, pesos iniciales $w=b=0$, $\lambda=0$, exactamente tres pasos de descenso por gradiente en cada entrenamiento y umbral $\tau=0.80$.
+Para ver todo el proceso en acción de forma transparente, usamos un caso diminuto de seis puntos con una sola característica. Dos puntos ya tienen etiqueta: $x=-2$ (clase 0) y $x=1$ (clase 1). Los otros cuatro no tienen etiqueta: $x=-1.5,\,-0.5,\,0.5$ y $2.0$. Fijamos la tasa de aprendizaje $\eta=1$, arrancamos con pesos $w=b=0$, sin penalización ($\lambda=0$), ejecutamos exactamente tres pasos de descenso por gradiente en cada entrenamiento y exigimos un umbral $\tau=0.80$.
 
-\paragraph{Primer entrenamiento (2 puntos).} Con $w=b=0$, $J=\ln 2=0.6931$. La Tabla~\ref{tab:mano1} muestra los tres pasos. Como ejemplo, el paso 1 se calcula así: $p=\sigma(0)=0.5$ para ambos puntos; los errores $p-y$ son $0.5$ y $-0.5$; el gradiente respecto de $w$ es $\tfrac{1}{2}\left[0.5(-2)+(-0.5)(1)\right]=-0.75$; el gradiente respecto de $b$ es $\tfrac{1}{2}(0.5-0.5)=0$; luego $w=0-1(-0.75)=0.75$ y $b=0$. La pérdida resultante es $-\tfrac{1}{2}[\ln(1-0.1824)+\ln 0.6792]=0.2941$.
+\paragraph{Primer entrenamiento (2 puntos).} Al empezar con $w=b=0$, la pérdida inicial es $J=\ln 2=0.6931$. La Tabla~\ref{tab:mano1} recoge los tres pasos de ajuste. Veamos cómo sale el paso 1: para ambos puntos $p=\sigma(0)=0.5$; sus errores $p-y$ son $0.5$ (para $x=-2$) y $-0.5$ (para $x=1$); el gradiente de $w$ resulta $\tfrac{1}{2}\left[0.5(-2)+(-0.5)(1)\right]=-0.75$ y el de $b$ es $\tfrac{1}{2}(0.5-0.5)=0$. Al actualizar, $w=0-1(-0.75)=0.75$ y $b=0$, lo que reduce la pérdida a $-\tfrac{1}{2}[\ln(1-0.1824)+\ln 0.6792]=0.2941$.
 
 \begin{table}[t]
 \caption{Primer entrenamiento del ejemplo a mano (puntos $x=-2,\,1$). $p$ se evalúa antes de actualizar los parámetros y $J$, después.}
@@ -120,7 +120,7 @@ Paso & $p$ & $\partial J/\partial w$ & $\partial J/\partial b$ & $w$ & $b$ & $J$
 \end{tabular}
 \end{table}
 
-\paragraph{Confianza de las muestras sin etiqueta.} Con $w=1.3195$ y $b=0.1346$ se calcula $z=wx+b$ y $p=\sigma(z)$ para cada punto sin etiqueta (Tabla~\ref{tab:mano2}). Solo $x=-1.5$ y $x=2.0$ tienen confianza mayor o igual que $0.80$. Se pseudoetiquetan con clase 0 y clase 1, respectivamente.
+\paragraph{Confianza de las muestras sin etiqueta.} Con los parámetros obtenidos ($w=1.3195$ y $b=0.1346$), evaluamos $z=wx+b$ y $p=\sigma(z)$ en cada uno de los cuatro puntos sin etiqueta (Tabla~\ref{tab:mano2}). Únicamente $x=-1.5$ y $x=2.0$ alcanzan una confianza igual o superior a $0.80$, así que reciben pseudoetiqueta de clase 0 y clase 1, respectivamente.
 
 \begin{table}[t]
 \caption{Confianza de las muestras sin etiqueta tras el primer entrenamiento ($\tau=0.80$).}
@@ -138,7 +138,7 @@ $2.0$ & $2.7736$ & 0.9412 & 0.9412 & 1 & Sí \\
 \end{tabular}
 \end{table}
 
-\paragraph{Segundo entrenamiento (4 puntos).} Se reentrena desde $w=b=0$ con los puntos $x=-2,\,1,\,-1.5,\,2$ y clases $0,\,1,\,0,\,1$. Los resultados se presentan en la Tabla~\ref{tab:mano3}. En el paso 1 el gradiente respecto de $w$ es $\tfrac{1}{4}[0.5(-2)-0.5(1)+0.5(-1.5)-0.5(2)]=-0.8125$.
+\paragraph{Segundo entrenamiento (4 puntos).} Ahora repetimos el entrenamiento desde cero ($w=b=0$) usando los cuatro puntos con etiqueta o pseudoetiqueta: $x=-2,\,1,\,-1.5,\,2$ con clases $0,\,1,\,0,\,1$. Los tres pasos aparecen en la Tabla~\ref{tab:mano3}; por ejemplo, en el paso 1 el gradiente respecto de $w$ es $\tfrac{1}{4}[0.5(-2)-0.5(1)+0.5(-1.5)-0.5(2)]=-0.8125$.
 
 \begin{table}[t]
 \caption{Segundo entrenamiento del ejemplo a mano (cuatro puntos).}
@@ -155,7 +155,7 @@ Paso & $\partial J/\partial w$ & $\partial J/\partial b$ & $w$ & $b$ & $J$ \\
 \end{tabular}
 \end{table}
 
-\paragraph{Parada.} Con $w=1.3505$ y $b=0.0397$, las probabilidades de la clase 1 para $x=-0.5$ y $x=0.5$ son $0.3463$ y $0.6715$. Las confianzas son $0.6537$ y $0.6715$, ambas menores que $0.80$. Se cumple $S_2=\emptyset$ y el proceso termina por \texttt{no\_change} tras una iteración de pseudoetiquetado. Quedan dos puntos sin etiqueta. La Figura~\ref{fig:mano} muestra las dos curvas sigmoides. El código reproduce todos estos valores (Sección~\ref{sec:verificacion}).
+\paragraph{Parada.} Con los nuevos parámetros $w=1.3505$ y $b=0.0397$, las probabilidades de pertenecer a la clase 1 para los dos puntos que aún faltaban ($x=-0.5$ y $x=0.5$) son $0.3463$ y $0.6715$. Esto da confianzas de $0.6537$ y $0.6715$, ambas por debajo de $0.80$. Como ningún punto nuevo supera el umbral ($S_2=\emptyset$), el algoritmo se detiene por \texttt{no\_change} después de una sola ronda de pseudoetiquetado, dejando dos puntos sin etiqueta. La Figura~\ref{fig:mano} ilustra ambas curvas sigmoides y el código reproduce todos estos números con exactitud (Sección~\ref{sec:verificacion}).
 
 \begin{figure}[t]
 \centering
