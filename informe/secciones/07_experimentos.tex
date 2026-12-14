@@ -1,7 +1,7 @@
 \section{Experimentos y resultados}\label{sec:experimentos}
 
 \subsection{Diseño}
-Cada experimento parte de una pregunta y cambia una sola variable; las demás conservan los valores de la Tabla~\ref{tab:config}. Cada configuración se repite con las semillas 0 a 19 (Digits en e1, con 6 semillas) y se reporta la media $\pm$ la desviación estándar. En todas las tablas, las columnas \emph{Solo etiq.}, \emph{Autoentren.} y \emph{Todas etiq.} son la exactitud en el conjunto de prueba (exactitud balanceada en e7). La columna \emph{Auto $-$ Solo} es la media $\pm$ desviación de la diferencia pareada por semilla. \emph{Frac. pseudo} es la fracción de muestras sin etiqueta que recibió pseudoetiqueta y \emph{Prec. pseudo} es la proporción de esas pseudoetiquetas que es correcta. La Tabla~\ref{tab:lista} resume los once experimentos.
+Cada prueba inicia con una pregunta y cambia una sola variable mientras que el resto mantiene los valores establecidos en la Tabla~\ref{tab:config}. Cada escenario se ejecuta 20 veces mediante distintos puntos de partida aleatorios enumerados del 0 al 19, las cuales son seis repeticiones para el conjunto Digits en e1, dando los resultados como el promedio junto con su margen de variación. En todas las tablas, las columnas \emph{Solo etiq.}, \emph{Autoentren.} y \emph{Todas etiq.} reflejan el porcentaje de aciertos obtenido durante la evaluación final, el cual se ajusta al peso de cada categoría en e7. Por su parte, la columna \emph{Auto $-$ Solo} indica el promedio y el margen de variación de la diferencia calculada entre ambos métodos bajo cada punto de partida. Además, \emph{Frac. pseudo} señala la proporción de datos inicial sin clasificar a los que el sistema asignó una categoría momentánea, mientras que \emph{Prec. pseudo} muestra qué porcentaje de dichas asignaciones resultó correcta. Finalmente, la Tabla~\ref{tab:lista} resume los once estudios realizados.
 
 \begin{table}[t]
 \caption{Experimentos realizados.}
@@ -40,16 +40,16 @@ La Tabla~\ref{tab:e1} y la Figura~\ref{fig:e1} muestran la exactitud con 1, 5, 1
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.8\textwidth]{figuras/fig_porcentaje_etiquetas.pdf}
-\caption{e1. Exactitud de prueba según el porcentaje de etiquetas. Las bandas indican la desviación estándar.}
-\Description{Cuatro gráficos, uno por conjunto, con tres curvas de exactitud frente al porcentaje de etiquetas: solo etiquetadas, autoentrenamiento y todas etiquetadas.}
+\caption{e1. Porcentaje de aciertos en la evaluación según la proporción de ejemplos clasificados. Las bandas sombreadas indican el margen de variación.}
+\Description{Cuatro gráficos, uno por cada grupo de datos, que muestran tres líneas de rendimiento frente al porcentaje de ejemplos clasificados, son únicamente con datos clasificados, aprendizaje autónomo y con todos los datos clasificados.}
 \label{fig:e1}
 \end{figure*}
 
-En Breast Cancer y Moons la diferencia entre el autoentrenamiento y el modelo que usa solo las etiquetas es menor que $0.01$ en todos los porcentajes y su intervalo de confianza incluye el cero. Por ejemplo, en Breast Cancer con 1\,\% de etiquetas la diferencia es $+0.007$ con intervalo $[-0.001,\,0.015]$. En Circles la exactitud es cercana a $0.5$ en los tres modelos; el modelo con todas las etiquetas obtiene $0.478$, por lo que la regresión logística no puede separar las clases y el autoentrenamiento no puede corregirlo. Con 20\,\% de etiquetas, Circles recibe pseudoetiquetas solo en una de las 20 semillas (2 muestras, ambas incorrectas), porque en las demás ninguna confianza alcanza $0.9$.
+En los conjuntos Breast Cancer y Moons la diferencia entre el aprendizaje autónomo y el sistema que emplea únicamente los datos clasificados es inferior a $0.01$ en todas las proporciones evaluadas, donde su margen de estimación abarca el cero. Por ejemplo, en Breast Cancer, al utilizar un 1\,\% de datos clasificados, la variación es de $+0.007$ con un rango de $[-0.001,\,0.015]$. En Circles el porcentaje de aciertos se aproxima a $0.5$ en los tres métodos, dado que el sistema que dispone de todos los datos clasificados apenas alcanza $0.478$, donde se evidencia que el procedimiento estadístico utilizado no logra distinguir entre las distintas categorías, una limitación que el aprendizaje autónomo tampoco consigue resolver. De igual forma, al emplear un 20\,\% de datos clasificados, Circles recibe asignaciones momentáneas únicamente en una de las 20 ejecuciones, correspondiente a 2 casos, ambos erróneos, debido a que en las demás repeticiones ninguna predicción alcanza el nivel de seguridad mínimo de $0.9$.
 
-En Digits, el autoentrenamiento empeora el resultado con pocas etiquetas: con 1\,\% la exactitud baja de $0.602$ a $0.506$ (diferencia $-0.096$, intervalo $[-0.171,\,-0.022]$) y con 5\,\% de $0.844$ a $0.816$ ($-0.029$, $[-0.043,\,-0.015]$). Con 10 y 20\,\% la diferencia es de $-0.003$ y $-0.007$. Con 1\,\% de etiquetas, el 15\,\% de las muestras recibe pseudoetiqueta y la precisión de estas es $0.850$, que es mayor que la exactitud del modelo base ($0.602$). Por lo tanto, las muestras seleccionadas son las de mayor confianza y no representan al conjunto completo. No se midió la causa del empeoramiento; esta es solo una hipótesis compatible con los datos.
+En el conjunto Digits, el aprendizaje autónomo reduce el rendimiento cuando se dispone de pocos ejemplos clasificados: al emplear un 1\,\% el nivel de acierto desciende de $0.602$ a $0.506$ (una variación de $-0.096$, con un rango de $[-0.171,\,-0.022]$), mientras que con un 5\,\% cae de $0.844$ a $0.816$ (una diferencia de $-0.029$, en el rango $[-0.043,\,-0.015]$). Al utilizar un 10 y un 20\,\%, la variación es mínima situándose en $-0.003$ y $-0.007$ respectivamente. Con un 1\,\% de datos clasificados, el 15\,\% de los casos recibe una asignación provisional; dicha proporción de aciertos alcanza $0.850$, superando el desempeño del sistema inicial ($0.602$). Esto sugiere que los casos elegidos corresponden a aquellos con mayor certeza y no reflejan la totalidad de los datos. Cabe señalar que no se evaluó directamente el origen de esta caída en el rendimiento, por lo que esta explicación constituye únicamente una suposición coherente con las cifras observadas.
 
-Respecto de la condición de parada (datos en la carpeta de resultados del repositorio), el proceso termina por \texttt{no\_change} en todas las corridas de Breast Cancer, con 3.1 a 5.2 iteraciones medias según el porcentaje de etiquetas. En Moons termina por \texttt{no\_change} en 95 a 100\,\% de las corridas y en el resto agota las 10 iteraciones, con 3.7 a 5.5 iteraciones medias. En Digits, 5 de las 6 semillas terminan por \texttt{no\_change} con 1, 5 y 10\,\% de etiquetas, y una semilla agota las 10 iteraciones; el promedio es de 7.7 a 7.8 iteraciones. Ninguna corrida terminó por \texttt{all\_labeled}, porque con umbral $0.9$ siempre quedan muestras sin pseudoetiqueta. En Circles el proceso casi no se activa con 10 y 20\,\% de etiquetas: 19 de las 20 semillas no asignan ninguna pseudoetiqueta.
+En cuanto al criterio de finalización (según los registros almacenados en la carpeta de resultados del repositorio), el procedimiento acaba bajo el estado \texttt{no\_change} en la totalidad de las ejecuciones de Breast Cancer, requiriendo entre 3.1 y 5.2 ciclos en promedio según la proporción de datos clasificados. En Moons finaliza por \texttt{no\_change} entre el 95 y el 100\,\% de las pruebas, mientras que en los casos restantes alcanza el límite máximo de 10 ciclos, con un promedio de 3.7 a 5.5 rondas. En Digits, 5 de los 6 puntos de partida concluyen por \texttt{no\_change} al usar 1, 5 y 10\,\% de ejemplos clasificados y uno agota los 10 ciclos permitidos, situando el promedio entre 7.7 y 7.8 rondas. Ninguna ejecución finalizó bajo la condición \texttt{all\_labeled}, debido a que al exigir un nivel mínimo de seguridad de $0.9$, siempre permanecen casos sin recibir una categoría momentánea. Finalmente, en Circles el mecanismo prácticamente no llega a operar con un 10 y un 20\,\% de datos clasificados, dado que en 19 de las 20 ejecuciones no se realiza ninguna asignación provisional.
 
 \subsection{e2: umbral de confianza}
 Con 5\,\% de etiquetas se variaron los umbrales de $0.5$ a $0.99$ (Tabla~\ref{tab:e2} y Figura~\ref{fig:e2}).
@@ -65,18 +65,18 @@ Con 5\,\% de etiquetas se variaron los umbrales de $0.5$ a $0.99$ (Tabla~\ref{ta
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figuras/fig_umbral.pdf}
-\caption{e2. Arriba, exactitud de prueba según el umbral. Abajo, fracción de muestras con pseudoetiqueta y precisión de esas pseudoetiquetas.}
-\Description{Dos filas de gráficos para Breast Cancer y Moons: exactitud frente al umbral, y fracción pseudoetiquetada y precisión frente al umbral.}
+\caption{e2. En la parte superior, porcentaje de aciertos en la evaluación según el nivel mínimo de seguridad exigido. En la parte inferior, proporción de casos con asignación provisional y grado de acierto de dichas asignaciones.}
+\Description{Dos filas de gráficos para Breast Cancer y Moons, rendimiento frente al nivel mínimo de seguridad y proporción de asignaciones provisionales junto con su grado de acierto frente a dicho nivel.}
 \label{fig:e2}
 \end{figure}
 
-El umbral no cambia de forma apreciable la exactitud: las diferencias con el modelo supervisado van de $+0.003$ a $+0.006$ en Breast Cancer y de $0.000$ a $+0.005$ en Moons. Solo Moons con umbral $0.5$ tiene un intervalo que excluye el cero ($+0.004$, $[0.000,\,0.009]$), con el límite inferior en cero. Lo que sí cambia con el umbral es el compromiso entre cantidad y calidad de las pseudoetiquetas. Al subir el umbral de $0.5$ a $0.99$, la fracción pseudoetiquetada baja de $1.00$ a $0.57$ en Breast Cancer y de $1.00$ a $0.15$ en Moons, y la precisión sube de $0.933$ a $0.992$ y de $0.850$ a $0.997$, respectivamente.
+El nivel mínimo de seguridad exigido no modifica de manera considerable el porcentaje de aciertos: las variaciones respecto al sistema basado únicamente en datos clasificados oscilan entre $+0.003$ y $+0.006$ en Breast Cancer y entre $0.000$ y $+0.005$ en Moons. Únicamente Moons, al fijar ese nivel en $0.5$, presenta un margen de estimación que excluye el cero ($+0.004$, $[0.000,\,0.009]$), situándose su límite inferior exactamente en cero. Lo que sí se ve alterado por este criterio es el equilibrio entre la cantidad y la calidad de las asignaciones provisionales: al elevar el requisito de $0.5$ a $0.99$ la proporción de casos asignados desciende de $1.00$ a $0.57$ en Breast Cancer y de $1.00$ a $0.15$ en Moons, mientras que su grado de acierto aumenta de $0.933$ a $0.992$ y de $0.850$ a $0.997$, respectivamente.
 
-\subsection{e3 y e11: errores en las etiquetas iniciales}
-Con 10\,\% de etiquetas, se invirtió una proporción de las etiquetas conocidas (0, 10 y 20\,\%). La Tabla~\ref{tab:e3} muestra el resultado y la Figura~\ref{fig:e11} la evolución por iteración.
+\subsection{e3 y e11: errores en las clasificaciones iniciales}
+Disponiendo de un 10\,\% de datos clasificados, se alteró de forma inversa una proporción de las categorías conocidas (0, 10 y 20\,\%). La Tabla~\ref{tab:e3} expone los resultados obtenidos y la Figura~\ref{fig:e11} ilustra su evolución ciclo tras ciclo.
 
 \begin{table*}[t]
-\caption{e3. Exactitud con una proporción de etiquetas iniciales erróneas (10\,\% de etiquetas, 20 semillas).}
+\caption{e3. Porcentaje de aciertos ante una proporción de clasificaciones iniciales erróneas (10\,\% de datos clasificados, 20 puntos de partida aleatorios).}
 \label{tab:e3}
 \footnotesize
 \centering
@@ -86,12 +86,12 @@ Con 10\,\% de etiquetas, se invirtió una proporción de las etiquetas conocidas
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.8\textwidth]{figuras/fig_propagacion.pdf}
-\caption{e11. Arriba, exactitud de prueba por iteración. Abajo, precisión de las pseudoetiquetas acumuladas. Cada punto promedia las semillas que llegaron a esa iteración.}
-\Description{Gráficos de líneas por iteración de autoentrenamiento para Breast Cancer y Moons con 0, 10 y 20 por ciento de etiquetas iniciales erróneas.}
+\caption{e11. En la parte superior, porcentaje de aciertos en la evaluación por cada ciclo. En la parte inferior, grado de acierto de las asignaciones provisionales acumuladas. Cada punto representa el promedio de las ejecuciones que alcanzaron dicho ciclo.}
+\Description{Gráficos de líneas por ciclo de aprendizaje autónomo para Breast Cancer y Moons con 0, 10 y 20 por ciento de clasificaciones iniciales erróneas.}
 \label{fig:e11}
 \end{figure*}
 
-En Breast Cancer el autoentrenamiento mejora de forma significativa cuando hay etiquetas erróneas: $+0.022$ con 10\,\% (intervalo $[0.010,\,0.033]$) y $+0.036$ con 20\,\% ($[0.020,\,0.051]$). Las pseudoetiquetas tienen una precisión de $0.952$ y $0.930$, mayor que la proporción de etiquetas iniciales correctas ($0.90$ y $0.80$). En este conjunto el método no propaga los errores iniciales, sino que los reduce en parte. En Moons no se observa esa mejora: las diferencias son $-0.007$ y $-0.015$, no significativas. Al comparar la exactitud inicial con la final de cada semilla, Moons con 20\,\% de errores pasa de $0.833$ a $0.817$ ($-0.016$) y Breast Cancer con 20\,\% de $0.820$ a $0.855$ ($+0.036$). Entre las iteraciones 1 y 7, la precisión de las pseudoetiquetas acumuladas en Moons con 20\,\% de errores baja de $0.997$ a $0.944$. En Moons, 6 de las 20 semillas no asignan ninguna pseudoetiqueta con 20\,\% de errores (ninguna confianza alcanza $0.9$); la media por iteración de la Figura~\ref{fig:e11} incluye menos semillas a medida que avanzan las iteraciones.
+En el conjunto Breast Cancer, el aprendizaje autónomo mejora de manera relevante cuando existen clasificaciones iniciales erróneas: $+0.022$ con un 10\,\% de fallos (margen de estimación $[0.010,\,0.033]$) y $+0.036$ con un 20\,\% ($[0.020,\,0.051]$). Las asignaciones provisionales alcanzan un grado de acierto de $0.952$ y $0.930$, superando la proporción de clasificaciones iniciales correctas ($0.90$ y $0.80$). En este grupo de datos el procedimiento no extiende los fallos originales, sino que logra mitigarlos parcialmente. Por el contrario, en Moons no se aprecia dicha mejoría: las variaciones son de $-0.007$ y $-0.015$, valores que carecen de relevancia estadística. Al contrastar el porcentaje de aciertos inicial frente al final en cada ejecución, Moons con un 20\,\% de errores desciende de $0.833$ a $0.817$ ($-0.016$), mientras que Breast Cancer bajo la misma condición asciende de $0.820$ a $0.855$ ($+0.036$). Entre los ciclos 1 y 7 el grado de acierto de las asignaciones provisionales acumuladas en Moons con un 20\,\% de fallos disminuye de $0.997$ a $0.944$. En Moons, 6 de las 20 ejecuciones no realizan ninguna asignación provisional cuando hay un 20\,\% de errores, dado que ninguna predicción alcanza el nivel de seguridad mínimo de $0.9$; en consecuencia, el promedio por ciclo mostrado en la Figura~\ref{fig:e11} abarca menos ejecuciones conforme avanza el proceso.
 
 \subsection{e4: forma de las clases}
 Se compararon cuatro escenarios (Tabla~\ref{tab:e4} y Figura~\ref{fig:e4}).
@@ -107,17 +107,17 @@ Se compararon cuatro escenarios (Tabla~\ref{tab:e4} y Figura~\ref{fig:e4}).
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figuras/fig_forma.pdf}
-\caption{e4. Exactitud de prueba según la forma de las clases.}
-\Description{Barras agrupadas de exactitud para cuatro escenarios con tres modelos: solo etiquetadas, autoentrenamiento y todas etiquetadas.}
+\caption{e4. Porcentaje de aciertos en la evaluación según la disposición geométrica de las categorías.}
+\Description{Barras agrupadas de rendimiento para cuatro escenarios con tres sistemas, únicamente con datos clasificados, aprendizaje autónomo y con todos los datos clasificados.}
 \label{fig:e4}
 \end{figure}
 
-Con clases separables (Blobs, $d=5$), el resultado ya es alto con pocas etiquetas ($0.992$) y el autoentrenamiento lo deja en $0.994$ (diferencia $+0.002$, intervalo $[0.000,\,0.004]$, marginal). Con clases solapadas (Blobs, $d=2$) empeora: $-0.011$ con intervalo $[-0.020,\,-0.001]$, y la precisión de las pseudoetiquetas es $0.932$. En Moons no hay diferencia ($+0.001$). En Circles la exactitud es cercana a $0.5$ y el modelo entrenado con todas las etiquetas obtiene $0.474$; ningún método supera esta limitación del clasificador lineal.
+Cuando las categorías se encuentran bien diferenciadas entre sí (Blobs, $d=5$), el rendimiento ya es elevado disponiendo de pocos ejemplos clasificados ($0.992$) y el aprendizaje autónomo lo sitúa en $0.994$ (una variación marginal de $+0.002$, con margen de estimación $[0.000,\,0.004]$). En cambio, cuando las categorías se superponen (Blobs, $d=2$), el desempeño disminuye en $-0.011$ (rango $[-0.020,\,-0.001]$), alcanzando las asignaciones provisionales un grado de acierto de $0.932$. En Moons no se registra variación ($+0.001$). Al final, en Circles el porcentaje de aciertos se aproxima a $0.5$ y el sistema que utiliza todos los datos clasificados obtiene $0.474$; ninguna estrategia logra superar esta restricción propia del método de separación básico empleado.
 
-\subsection{e5 y e6: ruido en las características y tamaño del conjunto}
-Con ruido de $0.05$, $0.2$ y $0.4$ en Moons, las diferencias son $+0.003$, $+0.001$ y $-0.001$, sin significación (Tabla~\ref{tab:e5}); la precisión de las pseudoetiquetas baja de $0.969$ a $0.922$. Con 10 etiquetas fijas y tamaños de 150 a 1200 muestras, las diferencias están entre $-0.004$ y $+0.009$ y tampoco son significativas (Tabla~\ref{tab:e6}). Tener más datos sin etiqueta, con el mismo número de etiquetas, no mejoró el resultado en estas condiciones.
+\subsection{e5 y e6: alteraciones en los atributos y volumen del conjunto de datos}
+Al introducir niveles de distorsión de $0.05$, $0.2$ y $0.4$ en los atributos de Moons, las variaciones observadas son de $+0.003$, $+0.001$ y $-0.001$, respectivamente, sin relevancia estadística (Tabla~\ref{tab:e5}); al mismo tiempo, el grado de acierto de las asignaciones provisionales baja de $0.969$ a $0.922$. Por otra parte, al mantener 10 ejemplos clasificados fijos y variar el volumen total entre 150 y 1200 casos, las diferencias oscilan entre $-0.004$ y $+0.009$, careciendo igualmente de relevancia estadística (Tabla~\ref{tab:e6}). Disponer de una mayor cantidad de datos sin clasificar, conservando la misma cifra de ejemplos clasificados, no aportó mejoras en el desempeño bajo estas condiciones.
 
-\begin{figure*}[t]
+begin{figure*}[t]
 \centering
 \includegraphics[width=0.85\textwidth]{figuras/fig_ruido_tamano.pdf}
 \caption{e5 y e6. Exactitud de prueba según el ruido en las características (Moons) y según el tamaño del conjunto con 10 etiquetas fijas (Moons y Blobs). Las barras indican la desviación estándar.}
