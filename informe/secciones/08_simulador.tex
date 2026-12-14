@@ -2,17 +2,17 @@
 El simulador es una aplicación de Streamlit que ejecuta el autoentrenamiento propio y muestra iteración por iteración, qué muestras reciben pseudoetiqueta. Se encuentra en \texttt{simulador/app.py} y su lógica se encuentra por separado de la interfaz en \texttt{src/simulacion.py}, por ello se puede probar sin Streamlit.
 
 \subsection{Ejecución}
-Desde la raíz del repositorio, con las dependencias de \texttt{requirements.txt} instaladas se ejecuta:
+Desde la raíz del repositorio utilizando las dependencias especificadas en \texttt{requirements.txt} instaladas se ejecuta:
 \begin{lstlisting}[language=bash]
 streamlit run simulador/app.py
 \end{lstlisting}
-La aplicación no necesita conexión a Internet porque los conjuntos se generan con código. Una simulación con los valores por omisión tarda unos segundos, y una demostración completa, menos de dos minutos.
+La aplicación no necesita estar conectada a Internet para ejecutarse ya que los conjuntos se generan mediante código, una simulación con los valores por omisión tarda unos segundos, mientras que una demostración completa tarda menos de dos minutos.
 
 \subsection{Controles}
 La barra del lateral permite modificar los parámetros siguientes:
 \begin{itemize}
 \item Conjunto de datos: Lunas (Moons), Círculos (Circles) o Blobs.
-\item Porcentaje de etiquetas (1 a 30\,\%).
+\item Porcentaje de etiquetas (variable entre 1 y 30\,\%).
 \item Criterio de selección: umbral de confianza o $k$ mejores por iteración, con su umbral o $k$.
 \item Número máximo de iteraciones.
 \item Semilla.
