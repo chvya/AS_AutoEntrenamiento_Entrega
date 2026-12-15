@@ -36,7 +36,7 @@ La Tabla~\ref{tab:e1} y la Figura~\ref{fig:e1} muestran la exactitud con 1, 5, 1
 \centering
 \input{tablas/e1_porcentaje_etiquetas.tex}
 \end{table*}
-
+-
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.8\textwidth]{figuras/fig_porcentaje_etiquetas.pdf}
@@ -117,15 +117,15 @@ Cuando las categorías se encuentran bien diferenciadas entre sí (Blobs, $d=5$)
 \subsection{e5 y e6: alteraciones en los atributos y volumen del conjunto de datos}
 Al introducir niveles de distorsión de $0.05$, $0.2$ y $0.4$ en los atributos de Moons, las variaciones observadas son de $+0.003$, $+0.001$ y $-0.001$, respectivamente, sin relevancia estadística (Tabla~\ref{tab:e5}); al mismo tiempo, el grado de acierto de las asignaciones provisionales baja de $0.969$ a $0.922$. Por otra parte, al mantener 10 ejemplos clasificados fijos y variar el volumen total entre 150 y 1200 casos, las diferencias oscilan entre $-0.004$ y $+0.009$, careciendo igualmente de relevancia estadística (Tabla~\ref{tab:e6}). Disponer de una mayor cantidad de datos sin clasificar, conservando la misma cifra de ejemplos clasificados, no aportó mejoras en el desempeño bajo estas condiciones.
 
-begin{figure*}[t]
+\begin{figure*}[t]
 \centering
 \includegraphics[width=0.85\textwidth]{figuras/fig_ruido_tamano.pdf}
-\caption{e5 y e6. Exactitud de prueba según el ruido en las características (Moons) y según el tamaño del conjunto con 10 etiquetas fijas (Moons y Blobs). Las barras indican la desviación estándar.}
+\caption{e5 y e6. Porcentaje de aciertos en la evaluación según el nivel de distorsión en los atributos (Moons) y según el volumen del conjunto de datos con 10 ejemplos clasificados fijos (Moons y Blobs). Las barras verticales indican el margen de variación.}
 \label{fig:e5e6}
-\Description{Tres gráficos de líneas con la exactitud de los tres modelos: frente al ruido en Moons y frente al número de muestras en Moons y Blobs.}
+\Description{Tres gráficos de líneas que muestran el rendimiento de los tres sistemas frente al nivel de distorsión en Moons y frente a la cantidad de casos en Moons y Blobs.}
 \end{figure*}
 
-En la Figura~\ref{fig:e5e6} se observa que, al aumentar el ruido de $0.05$ a $0.4$, los tres modelos pierden exactitud de forma parecida (el modelo con todas las etiquetas baja de $0.885$ a $0.829$ y el autoentrenamiento de $0.866$ a $0.812$), y que las curvas del autoentrenamiento y del modelo con solo las etiquetadas se superponen. Con el tamaño ocurre algo parecido: las curvas casi no varían entre 150 y 1200 muestras, y la diferencia media entre los dos modelos nunca supera $0.009$ y la desviación estándar entre semillas es de $0.03$ a $0.07$. Con solo 10 etiquetas, la desviación estándar entre semillas es alta (hasta $0.066$ en Moons), por lo que estas comparaciones tienen poca potencia para detectar diferencias pequeñas.
+En la Figura~\ref{fig:e5e6} se aprecia que, al incrementar la distorsión de $0.05$ a $0.4$, los tres sistemas disminuyen su desempeño de manera similar (el método que dispone de todos los datos clasificados desciende de $0.885$ a $0.829$, mientras que el aprendizaje autónomo cae de $0.866$ a $0.812$), y las trayectorias del aprendizaje autónomo y del sistema basado únicamente en los ejemplos clasificados prácticamente coinciden. Con el volumen de datos sucede algo similar: las líneas apenas cambian entre $150$ y $1200$ casos, la brecha promedio entre ambos enfoques no rebasa $0.009$ y el margen de variación entre puntos de partida oscila entre $0.03$ y $0.07$. Al disponer únicamente de $10$ ejemplos clasificados, la dispersión entre distintos puntos de partida aleatorios resulta elevada (alcanzando hasta $0.066$ en Moons), motivo por el cual estos contrastes cuentan con baja sensibilidad estadística para identificar variaciones menores.
 
 \begin{table*}[t]
 \caption{e5. Exactitud según el ruido en las características (Moons, 5\,\% de etiquetas, 20 semillas).}
@@ -155,7 +155,7 @@ Con 10\,\% de etiquetas se redujo la clase minoritaria a 30\,\% y 10\,\% del tot
 \end{table*}
 
 \subsection{e8: criterio de selección y número de iteraciones}
-Con umbral $0.9$, usar 1, 3, 10 o 30 iteraciones máximas casi no cambia el resultado (Tabla~\ref{tab:e8}): en Moons la exactitud va de $0.855$ a $0.851$ y en Breast Cancer de $0.939$ a $0.941$, porque a partir de 10 iteraciones el proceso termina antes de agotarlas. Con el criterio de los $k$ mejores y 10 iteraciones, $k=1$ y $k=5$ asignan pocas pseudoetiquetas (fracción de $0.03$ a $0.13$) con precisión de $0.999$ a $1.000$. Con $k=20$ la fracción sube a $0.50$--$0.53$ y la precisión baja a $0.965$ en Moons; la diferencia en ese caso es $-0.009$, no significativa. Dos diferencias son positivas con el límite inferior del intervalo en cero (Breast Cancer, $k=5$, $+0.005$; Moons, $k=1$, $+0.003$) y se consideran marginales.
+Al fijar un nivel mínimo de seguridad de $0.9$, emplear $1$, $3$, $10$ o $30$ ciclos máximos apenas altera el desempeño (Tabla~\ref{tab:e8}): en Moons el porcentaje de aciertos va entre $0.855$ y $0.851$, mientras que en Breast Cancer varía de $0.939$ a $0.941$, debido a que a partir de $10$ rondas el procedimiento concluye antes de alcanzar dicho límite. Bajo el criterio de elegir los $k$ casos más seguros durante $10$ ciclos, los valores $k=1$ y $k=5$ generan pocas asignaciones provisionales (una proporción de $0.03$ a $0.13$) con un grado de acierto que va de $0.999$ a $1.000$. Al utilizar $k=20$, la proporción asciende a $0.50$--$0.53$ y el grado de acierto desciende a $0.965$ en Moons; la variación registrada en este escenario es de $-0.009$, valor que carece de relevancia estadística. Por último, dos variaciones resultan positivas con el límite inferior de su margen de estimación situado en cero (Breast Cancer con $k=5$, $+0.005$; Moons con $k=1$, $+0.003$), por lo que se consideran marginales.
 
 \begin{table*}[t]
 \caption{e8. Exactitud según el criterio de selección y el número de iteraciones (5\,\% de etiquetas, 20 semillas).}
@@ -166,17 +166,17 @@ Con umbral $0.9$, usar 1, 3, 10 o 30 iteraciones máximas casi no cambia el resu
 \end{table*}
 
 \subsection{e9: regularización L2}
-Se varió $\lambda$ en el clasificador base (Tabla~\ref{tab:e9}). Sin regularización ($\lambda=0$) el autoentrenamiento mejora de forma significativa: $+0.010$ en Breast Cancer ($[0.003,\,0.017]$) y $+0.013$ en Moons ($[0.006,\,0.020]$). Con $\lambda=0.1$ empeora: $-0.023$ en Breast Cancer y $-0.157$ en Moons ($[-0.224,\,-0.090]$). Con $\lambda=1$ en Breast Cancer la exactitud del autoentrenamiento es $0.687$ frente a $0.906$ del modelo supervisado ($-0.220$, $[-0.256,\,-0.183]$); en Moons ninguna muestra supera el umbral $0.9$ y el resultado coincide con el del modelo supervisado. Es esperable que una penalización alta reduzca los pesos y acerque las probabilidades a $0.5$, pero esto no se midió, y tampoco se analizó por qué las pocas pseudoetiquetas que superan el umbral empeoran el modelo.
+Se ajustó el parámetro $\lambda$ en el sistema base (Tabla~\ref{tab:e9}). Sin aplicar penalización ($\lambda=0$), el aprendizaje autónomo consigue una mejoría estadísticamente relevante: $+0.010$ en Breast Cancer ($[0.003,\,0.017]$) y $+0.013$ en Moons ($[0.006,\,0.020]$). En cambio, con $\lambda=0.1$ el rendimiento cae: $-0.023$ en Breast Cancer y $-0.157$ en Moons ($[-0.224,\,-0.090]$). Al fijar $\lambda=1$ en Breast Cancer, el porcentaje de aciertos del aprendizaje autónomo llega a $0.687$ frente al $0.906$ del sistema supervisado ($-0.220$, $[-0.256,\,-0.183]$); en Moons ningún caso supera el nivel mínimo de seguridad de $0.9$ y el desempeño coincide con el del sistema supervisado. Resulta previsible que una penalización elevada disminuya las ponderaciones del modelo y aproxime las estimaciones de probabilidad hacia $0.5$; sin embargo, este efecto no se cuantificó directamente, ni se examinó la razón por la cual las escasas asignaciones provisionales que logran superar dicho umbral deterioran el rendimiento del sistema.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.95\textwidth]{figuras/fig_desbalance_regularizacion.pdf}
-\caption{e7 y e9. Exactitud balanceada según la proporción de la clase minoritaria (Moons y Blobs) y exactitud de prueba según el coeficiente de regularización L2 (Breast Cancer y Moons). Las barras indican la desviación estándar.}
+\caption{e7 y e9. Porcentaje de aciertos ponderado según la proporción de la categoría minoritaria (Moons y Blobs) y porcentaje de aciertos en la evaluación según el parámetro de penalización L2 (Breast Cancer y Moons). Las barras verticales indican el margen de variación.}
 \label{fig:e7e9}
-\Description{Cuatro gráficos de líneas con los tres modelos: dos para el desbalance de clases y dos para la regularización L2.}
+\Description{Cuatro gráficos de líneas con los tres sistemas, dos para el desequilibrio de categorías y dos para la penalización L2.}
 \end{figure*}
 
-La Figura~\ref{fig:e7e9} muestra que, al reducir la clase minoritaria de $0.5$ a $0.1$, los tres modelos pierden exactitud balanceada, pero el autoentrenamiento pierde más que el modelo con solo las etiquetadas, y que con $\lambda=1$ en Breast Cancer la curva del autoentrenamiento cae por debajo de la del modelo supervisado. En Moons con $\lambda=0.1$, la media del autoentrenamiento baja a $0.696$ con desviación estándar de $0.148$: la exactitud va de $0.500$ en cuatro semillas a $0.883$ en la mejor, mientras que la del modelo supervisado se mantiene entre $0.81$ y $0.89$. Esto indica que el efecto de la regularización fuerte depende de la semilla y no es uniforme.
+La Figura~\ref{fig:e7e9} evidencia que, al disminuir la proporción de la categoría minoritaria de $0.5$ a $0.1$, los tres sistemas reducen su porcentaje de aciertos ponderado; sin embargo, el aprendizaje autónomo presenta una caída mayor que el método basado únicamente en los datos clasificados, y con $\lambda=1$ en Breast Cancer la trayectoria del aprendizaje autónomo desciende por debajo de la del sistema supervisado. En Moons con $\lambda=0.1$, el promedio del aprendizaje autónomo baja a $0.696$ con un margen de variación de $0.148$: el nivel de acierto oscila entre $0.500$ en cuatro puntos de partida aleatorios y $0.883$ en el mejor caso, mientras que el sistema supervisado se mantiene estable entre $0.81$ y $0.89$. Esto demuestra que el impacto de una penalización elevada depende del punto de partida aleatorio y no se comporta de manera homogénea.
 
 \begin{table*}[t]
 \caption{e9. Exactitud según el coeficiente de regularización L2 (5\,\% de etiquetas, 20 semillas).}
@@ -187,18 +187,18 @@ La Figura~\ref{fig:e7e9} muestra que, al reducir la clase minoritaria de $0.5$ a
 \end{table*}
 
 \subsection{e10: relación con el aprendizaje activo}\label{sec:relacion-activo}
-Se comparó el muestreo por incertidumbre (menor confianza) con el muestreo aleatorio. Se parte de 4 etiquetas y se agregan 4 por consulta hasta 40, con 20 semillas (Figura~\ref{fig:e10}). En Breast Cancer, con 40 etiquetas, el muestreo por incertidumbre obtiene $0.973\pm0.011$ y el aleatorio $0.950\pm0.016$; la diferencia media es $+0.023$ (desviación $0.014$). Con 20 etiquetas, $0.960$ frente a $0.940$. En Moons, con 40 etiquetas, los valores son $0.861$ y $0.858$ (diferencia $+0.003$, desviación $0.022$), sin diferencia apreciable. En Breast Cancer, el aprendizaje activo con 40 etiquetas (unos 10\,\% del entrenamiento) supera al autoentrenamiento con 10\,\% de etiquetas ($0.950$ y diferencia de $-0.002$ respecto del modelo supervisado). La comparación tiene una limitación: el aprendizaje activo obtiene etiquetas verdaderas de las muestras que consulta, y ese costo no lo asume el autoentrenamiento. Los dos experimentos usan una configuración de entrenamiento distinta del clasificador (300 pasos en e10 frente a 500 en el resto), por lo que la comparación es solo de orden de magnitud.
+Se contrastó la selección por incertidumbre (casos con menor nivel de seguridad) frente a la selección aleatoria. El procedimiento inicia con $4$ ejemplos clasificados y añade $4$ por consulta hasta llegar a $40$, empleando $20$ puntos de partida aleatorios (Figura~\ref{fig:e10}). En Breast Cancer, al alcanzar $40$ ejemplos clasificados, la selección por incertidumbre logra $0.973 \pm 0.011$ y la aleatoria $0.950 \pm 0.016$, lo que representa una diferencia promedio de $+0.023$ (margen de variación de $0.014$). Con $20$ ejemplos clasificados los valores obtenidos son $0.960$ frente a $0.940$. En Moons, con $40$ ejemplos clasificados se registran $0.861$ y $0.858$ (diferencia de $+0.003$, margen de variación de $0.022$), sin apreciarse una brecha relevante. En Breast Cancer, el aprendizaje activo con $40$ ejemplos clasificados (alrededor del 10\,\% del conjunto de entrenamiento) supera al aprendizaje autónomo con un 10\,\% de ejemplos clasificados ($0.950$ y una variación de $-0.002$ respecto al sistema supervisado). Sin embargo, este contraste presenta una salvedad: el aprendizaje activo incorpora clasificaciones reales de los casos que consulta, un esfuerzo adicional que el aprendizaje autónomo no requiere. Ambos estudios emplean ajustes distintos para entrenar el sistema base ($300$ pasos en e10 frente a $500$ en los demás), por lo que la comparación debe interpretarse únicamente como una referencia aproximada de magnitud.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figuras/fig_activo.pdf}
-\caption{e10. Exactitud de prueba según el número de etiquetas solicitadas, con muestreo por incertidumbre y aleatorio. Las bandas indican la desviación estándar.}
-\Description{Dos gráficos de líneas, para Breast Cancer y Moons, con exactitud frente al número de etiquetas solicitadas para los métodos de incertidumbre y aleatorio.}
+\caption{e10. Porcentaje de aciertos en la evaluación según la cantidad de ejemplos clasificados solicitados, mediante selección por incertidumbre y aleatoria. Las bandas sombreadas indican el margen de variación.}
+\Description{Dos gráficos de líneas, para Breast Cancer y Moons, que muestran el rendimiento frente a la cantidad de ejemplos clasificados solicitados para los métodos de incertidumbre y aleatorio.}
 \label{fig:e10}
 \end{figure}
 
 \subsection{Resumen de las diferencias significativas}
-La Tabla~\ref{tab:signif} lista las diferencias pareadas cuyo intervalo de confianza del 95\,\% excluye el cero. De los 79 intervalos calculados, 18 cumplen esta condición. Ocho de ellos tienen una diferencia positiva y diez, negativa. Cuatro de ellos tienen un límite del intervalo en $0.000$ (marginales) y se interpretan con más cautela, porque con tantas comparaciones se esperan por azar alrededor de cuatro.
+La Tabla~\ref{tab:signif} reúne las diferencias calculadas bajo cada punto de partida cuyo margen de estimación del 95\,\% excluye el cero. De los $79$ márgenes evaluados, $18$ cumplen con este criterio: ocho muestran una variación positiva y diez presentan una variación negativa. Cuatro de ellos tienen un límite situado en $0.000$ (considerados marginales) y deben analizarse con mayor prudencia, ya que al realizar un número tan elevado de contrastes se espera que alrededor de cuatro ocurran simplemente por azar.
 
 \begin{table}[t]
 \caption{Diferencias pareadas (Auto $-$ Solo) con intervalo de confianza del 95\,\% que excluye el cero.}
@@ -210,7 +210,7 @@ Exp. & Grupo & Dif. media & IC 95\,\% \\
 \midrule
 e1 & Digits, 1\,\% (6 sem.) & $-0.096$ & $[-0.171,\,-0.022]$ \\
 e1 & Digits, 5\,\% (6 sem.) & $-0.029$ & $[-0.043,\,-0.015]$ \\
-e2 & Moons, umbral 0.5 & $+0.004$ & $[0.000,\,0.009]$ \\
+e2 & Moons, umbral $0.5$ & $+0.004$ & $[0.000,\,0.009]$ \\
 e3 & Breast Cancer, 10\,\% erróneas & $+0.022$ & $[0.010,\,0.033]$ \\
 e3 & Breast Cancer, 20\,\% erróneas & $+0.036$ & $[0.020,\,0.051]$ \\
 e4 & Blobs separables ($d=5$) & $+0.002$ & $[0.000,\,0.004]$ \\
